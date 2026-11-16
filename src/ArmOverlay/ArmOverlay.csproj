@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Audio-Reactive Monitor Overlay Filters (ARM-Overlay)
+    Stack: C# / .NET 8 + WPF + Vortice.Windows (Direct3D11) + Windows.Graphics.Capture + NAudio/WASAPI.
+    Rationale for the stack is documented in README.md ("Stack choice").
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>ArmOverlay</AssemblyName>
+    <RootNamespace>ArmOverlay</RootNamespace>
+    <Version>0.9.0-mvp</Version>
+    <!-- Per-Monitor v2 DPI awareness is declared in app.manifest -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct3D11" Version="3.6.0" />
+    <PackageReference Include="Vortice.DXGI" Version="3.6.0" />
+    <PackageReference Include="Vortice.Direct2D1" Version="3.6.0" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="..\..\config\anticheat_list.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>config\anticheat_list.json</Link>
+    </None>
+    <None Include="..\..\shaders\*.hlsl">
+      <Link>shaders\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
