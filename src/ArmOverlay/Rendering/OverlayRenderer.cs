@@ -36,7 +36,6 @@ public sealed unsafe class OverlayRenderer : IDisposable
     private ID3D11Buffer? _cb;
     private ID3D11SamplerState? _sampler;
     private IntPtr _waitable = IntPtr.Zero;
-    [ThreadStatic] private static byte[]? s_MapScratch;
 
     private readonly FilterEngine _engine;
     private readonly AudioAnalyzer _analyzer;
@@ -240,10 +239,10 @@ public sealed unsafe class OverlayRenderer : IDisposable
         if (srv == null) return;                              // nothing captured yet → keep black frame
 
         float[] data = _engine.BuildConstantBuffer(filters, _monitor.Width, _monitor.Height, out _);
+        int byteLen = data.Length * sizeof(float);
         var map = ctx.MapSubresource(_cb!, 0, MapMode.WriteDiscard, Vortice.Direct3D11.MapFlags.None);
-        // map.DataPointer is void* (Vortice) — direct memcpy-style write, no marshalling allocs.
-        System.Buffer.BlockCopy(data, 0, s_MapScratch ??= new byte[data.Length * 4], 0, data.Length * 4);
-        Unsafe.CopyBlock(map.DataPointer.ToPointer(), Unsafe.As<byte, void>(ref s_MapScratch[0]), (uint)(data.Length * 4));
+        // map.DataPointer is void* (Vortice) — one memcpy of the staging array into mapped VRAM.
+        Unsafe.CopyBlock(map.DataPointer.ToPointer(), Unsafe.As<float, void>(ref data[0]), (uint)byteLen);
         ctx.UnmapSubresource(_cb!, 0);
 
         ctx.VertexShader.Set(_vs!);

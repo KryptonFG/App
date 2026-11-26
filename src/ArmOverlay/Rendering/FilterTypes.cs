@@ -1,4 +1,5 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using ArmOverlay.Core;
 
 namespace ArmOverlay.Rendering;
@@ -7,23 +8,55 @@ namespace ArmOverlay.Rendering;
 /// Per-filter user settings (serialised into profiles). One instance per filter card in the UI.
 /// All audio-reactivity parameters live here; the renderer converts them to GPU constants each frame.
 /// </summary>
-public partial class FilterSettings : ObservableObject
+public class FilterSettings : INotifyPropertyChanged
 {
-    [ObservableProperty] private bool _enabled;                 // toggle — default OFF (spec: all off by default)
-    [ObservableProperty] private double _intensity = 50;        // 0..100 %
-    [ObservableProperty] private double _threshold;             // 0..1, min band energy needed to react
-    [ObservableProperty] private double _sensitivity = 1.0;     // gain applied to band energy above threshold
-    [ObservableProperty] private double _attackMs = 20;         // smoothing: rise time
-    [ObservableProperty] private double _releaseMs = 180;       // smoothing: fall time
-    [ObservableProperty] private double _baseValue;             // effect value when audio is silent (-1..1 domain)
-    [ObservableProperty] private BlendMode _blend = BlendMode.Lerp;
+    // Every setter notifies the UI and raises Changed (spectrum cards redraw). Defaults per spec:
+    // all filters OFF, intensity 50%, attack 20 ms / release 180 ms.
+    private bool _enabled;
+    public bool Enabled { get => _enabled; set { if (_enabled != value) { _enabled = value; Notify(); } } }
+
+    private double _intensity = 50;
+    public double Intensity { get => _intensity; set { var v = Math.Clamp(value, 0, 100); if (_intensity != v) { _intensity = v; Notify(); } } }
+
+    private double _threshold;
+    public double Threshold { get => _threshold; set { var v = Math.Clamp(value, 0, 1); if (_threshold != v) { _threshold = v; Notify(); } } }
+
+    private double _sensitivity = 1.0;
+    public double Sensitivity { get => _sensitivity; set { var v = Math.Clamp(value, 0.1, 8); if (_sensitivity != v) { _sensitivity = v; Notify(); } } }
+
+    private double _attackMs = 20;
+    public double AttackMs { get => _attackMs; set { var v = Math.Clamp(value, 1, 500); if (_attackMs != v) { _attackMs = v; Notify(); } } }
+
+    private double _releaseMs = 180;
+    public double ReleaseMs { get => _releaseMs; set { var v = Math.Clamp(value, 1, 2000); if (_releaseMs != v) { _releaseMs = v; Notify(); } } }
+
+    private double _baseValue;
+    public double BaseValue { get => _baseValue; set { var v = Math.Clamp(value, -1, 1); if (_baseValue != v) { _baseValue = v; Notify(); } } }
+
+    private BlendMode _blend = BlendMode.Lerp;
+    public BlendMode Blend { get => _blend; set { if (_blend != value) { _blend = value; Notify(); } } }
+
+    private bool _useMaxOfBands = true;
+    public bool UseMaxOfBands { get => _useMaxOfBands; set { if (_useMaxOfBands != value) { _useMaxOfBands = value; Notify(); } } }
+
+    public FilterKind Kind { get; }
 
     /// <summary>Bands driving this filter. Multiple bands are averaged (max-pool optional via <see cref="UseMaxOfBands"/>).</summary>
     public HashSet<AudioBand> Bands { get; } = new();
 
-    [ObservableProperty] private bool _useMaxOfBands = true;
+    /// <summary>Raised whenever any property changes — the UI spectrum card subscribes to redraw.</summary>
+    public event Action? Changed;
 
-    public FilterKind Kind { get; }
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void Notify([CallerMemberName] string? name = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        Changed?.Invoke();
+    }
+
+    /// <summary>Force a change notification after bulk (profile) updates.</summary>
+    public void OnExternalChanged() => Notify();
 
     public FilterSettings(FilterKind kind)
     {
