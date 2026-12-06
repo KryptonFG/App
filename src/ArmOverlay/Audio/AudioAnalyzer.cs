@@ -38,10 +38,14 @@ public sealed class AudioAnalyzer : IDisposable
     public double Sensitivity { get; set; } = 1.0;
     public double NoiseGate { get; set; } = 0.015;          // normalised energy under this reads as silence
 
+    /// <summary>Last configured sample rate — read by the UI spectrum view for its log-frequency axis.</summary>
+    public static int KnownSampleRate => _lastSr;
+    private static int _lastSr = 48000;
+
     /// <summary>Latest snapshot. Volatile reference swap → no locks on the render path.</summary>
     public volatile SpectrumSnapshot? Latest;
 
-    public void SetSampleRate(int sr) { if (sr != _sampleRate) { _sampleRate = sr; } }
+    public void SetSampleRate(int sr) { if (sr != _sampleRate) { _sampleRate = sr; _lastSr = sr; } }
 
     /// <summary>Feed interleaved float PCM (any channel count); mono-downmixed internally.</summary>
     public void Process(ReadOnlySpan<float> samples, int channels)

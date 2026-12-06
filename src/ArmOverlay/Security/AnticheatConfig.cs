@@ -8,6 +8,7 @@ public sealed class AnticheatEntry
     [JsonPropertyName("anti cheat")] public string AntiCheat { get; set; } = ""; // display group
     [JsonPropertyName("games")] public List<string> Games { get; set; } = new();
     [JsonPropertyName("action")] public string Action { get; set; } = "AutoDisable"; // AutoDisable | WarnOnly
+    [JsonPropertyName("note")] public string? Note { get; set; }
 }
 
 public sealed class AnticheatConfig
@@ -34,6 +35,9 @@ public sealed class AnticheatConfig
 
     public static void Save(AnticheatConfig cfg, string path) =>
         File.WriteAllText(path, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
+
+    /// <summary>Instance-friendly wrapper around the static Save.</summary>
+    public void SaveTo(string path) => Save(this, path);
 
     /// <summary>Safe default block-list (spec §«АВТОМАТИЧЕСКОЕ ЗАКРЫТИЕ»). Not exhaustive — see README.</summary>
     public static AnticheatConfig Default() => new()
