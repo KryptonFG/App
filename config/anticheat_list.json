@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "updated": "2026-12-07",
+  "comment": "ARM-Overlay auto-disable list. Process names are matched case-insensitively against Toolhelp32 enumeration. action: AutoDisable = hide overlay + stop capture immediately; WarnOnly = tray notification only. Edit freely — the app reloads this file from the Security tab (or restart). A copy lives in %APPDATA%\\ARM-Overlay\\anticheat_list.json after first run.",
+  "entries": [
+    { "process": "vgc.exe",            "anti cheat": "Riot Vanguard",  "games": ["Valorant", "League of Legends", "2XKO", "Riot Client games"], "action": "AutoDisable" },
+    { "process": "vgs.exe",            "anti cheat": "Riot Vanguard",  "games": ["Valorant", "League of Legends"], "action": "AutoDisable" },
+    { "process": "riotclientservices.exe", "anti cheat": "Riot Client", "games": ["Riot games"], "action": "WarnOnly" },
+
+    { "process": "eac_server64.exe",   "anti cheat": "Easy Anti-Cheat", "games": ["Apex Legends", "Fortnite (some modes)", "Rust", "Elden Ring", "Helldivers 2", "BattleBit Remastered", "7 Days to Die"], "action": "AutoDisable" },
+    { "process": "easyanticheat.exe",  "anti cheat": "Easy Anti-Cheat", "games": ["EAC-titled games"], "action": "AutoDisable" },
+
+    { "process": "battleye.service.exe", "anti cheat": "BattlEye", "games": ["PUBG: Battlegrounds", "Escape from Tarkov", "Rainbow Six Siege", "DayZ", "ARK: Survival Ascended", "Fortnite (BattlEye)"], "action": "AutoDisable" },
+    { "process": "beservice.exe",      "anti cheat": "BattlEye",      "games": ["BattlEye-titled games"], "action": "AutoDisable" },
+
+    { "process": "ricochet.exe",       "anti cheat": "Activision Ricochet", "games": ["Call of Duty: Warzone", "Modern Warfare II/III", "Black Ops 6"], "action": "AutoDisable" },
+
+    { "process": "gameguard.descriptor.exe", "anti cheat": "nProtect GameGuard", "games": ["Phantasy Star Online 2"], "action": "AutoDisable" },
+    { "process": "gamemon.descriptor.exe",   "anti cheat": "nProtect GameGuard", "games": ["GameGuard-titled games"], "action": "AutoDisable" },
+
+    { "process": "mhyprot2.sys",       "anti cheat": "mhyprot2 (HoYoverse)", "games": ["Genshin Impact", "Honkai: Star Rail"], "action": "WarnOnly", "note": "kernel service — not visible to process scan; covered by game process match below" },
+    { "process": "genshinimpact.exe",  "anti cheat": "mhyprot2 (HoYoverse)", "games": ["Genshin Impact"], "action": "AutoDisable" },
+    { "process": "star rail.exe",      "anti cheat": "mhyprot2 (HoYoverse)", "games": ["Honkai: Star Rail"], "action": "AutoDisable" },
+    { "process": "pcr-test.exe",       "anti cheat": "mhyprot2 (HoYoverse)", "games": ["Princess Connect Re:Dive"], "action": "AutoDisable" },
+
+    { "process": "robloxplayerbeta.exe", "anti cheat": "Byfron Hyperion (Roblox)", "games": ["Roblox"], "action": "AutoDisable" },
+    { "process": "robloxstudioapp.exe",  "anti cheat": "Byfron Hyperion (Roblox)", "games": ["Roblox Studio"], "action": "WarnOnly" },
+
+    { "process": "eft.exe",                  "anti cheat": "Battlestate Games Anti-cheat", "games": ["Escape from Tarkov"], "action": "AutoDisable" },
+    { "process": "bsgame.exe",               "anti cheat": "Battlestate Games Anti-cheat", "games": ["Escape from Tarkov (launcher variant)"], "action": "AutoDisable" },
+
+    { "process": "shootergame.exe",          "anti cheat": "Easy Anti-Cheat", "games": ["ARK: Survival Evolved (overlay Blocked on PCGW)"], "action": "AutoDisable" },
+    { "process": "huntshowdown.exe",         "anti cheat": "Easy Anti-Cheat", "games": ["Hunt: Showdown (overlay Blocked on PCGW)"], "action": "AutoDisable" },
+    { "process": "squadgame.exe",            "anti cheat": "Easy Anti-Cheat", "games": ["Squad (overlay Blocked on PCGW)"], "action": "AutoDisable" },
+    { "process": "warthunder.exe",           "anti cheat": "Fair Fight / proprietary", "games": ["War Thunder (overlay Banned on PCGW)"], "action": "AutoDisable" },
+    { "process": "overwatch.exe",            "anti cheat": "Blizzard Warden", "games": ["Overwatch / Overwatch 2 (overlay Banned on PCGW)"], "action": "AutoDisable" },
+    { "process": "overwatch_x64.exe",        "anti cheat": "Blizzard Warden", "games": ["Overwatch 2"], "action": "AutoDisable" },
+    { "process": "scp secret laboratory.exe","anti cheat": "custom/banned overlays", "games": ["SCP: Secret Laboratory"], "action": "AutoDisable" },
+    { "process": "rankode.exe",              "anti cheat": "Rankode (SCP SL)", "games": ["SCP: Secret Laboratory"], "action": "AutoDisable" },
+    { "process": "doa6.exe",                 "anti cheat": "Koei anti-tamper", "games": ["Dead or Alive 6 (kick reported)"], "action": "AutoDisable" }
+  ]
+}
